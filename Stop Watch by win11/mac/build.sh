@@ -7,8 +7,11 @@ APP="DeskTimer.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-echo "컴파일 중..."
-swiftc -O -swift-version 5 -o "$APP/Contents/MacOS/DeskTimer" main.swift -framework AppKit
+echo "컴파일 중... (Apple 실리콘 + 인텔 맥 모두 지원)"
+TMP="$(mktemp -d)"
+swiftc -O -swift-version 5 -target arm64-apple-macos11 -o "$TMP/arm64" main.swift -framework AppKit
+swiftc -O -swift-version 5 -target x86_64-apple-macos11 -o "$TMP/x86_64" main.swift -framework AppKit
+lipo -create "$TMP/arm64" "$TMP/x86_64" -output "$APP/Contents/MacOS/DeskTimer"
 cp Info.plist "$APP/Contents/Info.plist"
 
 # 아이콘 (icon.png -> AppIcon.icns)
